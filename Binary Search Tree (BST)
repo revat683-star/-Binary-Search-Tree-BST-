@@ -1,0 +1,175 @@
+#include <iostream>
+using namespace std;
+
+class Node {
+public:
+    int data;
+    Node* left;
+    Node* right;
+
+    Node(int val) : data(val), left(nullptr), right(nullptr) {}
+};
+
+class BST {
+private:
+    Node* root;
+
+    Node* insertRecursive(Node* node, int val) {
+        if (!node) {
+            return new Node(val);
+        }
+        if (val < node->data) {
+            node->left = insertRecursive(node->left, val);
+        } else if (val > node->data) {
+            node->right = insertRecursive(node->right, val);
+        }
+        return node;
+    }
+
+    void inorderRecursive(Node* node) {
+        if (node) {
+            inorderRecursive(node->left);
+            cout << node->data << " ";
+            inorderRecursive(node->right);
+        }
+    }
+
+    void preorderRecursive(Node* node) {
+        if (node) {
+            cout << node->data << " ";
+            preorderRecursive(node->left);
+            preorderRecursive(node->right);
+        }
+    }
+
+    void postorderRecursive(Node* node) {
+        if (node) {
+            postorderRecursive(node->left);
+            postorderRecursive(node->right);
+            cout << node->data << " ";
+        }
+    }
+
+    Node* searchRecursive(Node* node, int val) {
+        if (!node || node->data == val) {
+            return node;
+        }
+        if (val < node->data) {
+            return searchRecursive(node->left, val);
+        }
+        return searchRecursive(node->right, val);
+    }
+
+    Node* findMin(Node* node) {
+        while (node->left) {
+            node = node->left;
+        }
+        return node;
+    }
+
+    Node* deleteRecursive(Node* node, int val) {
+        if (!node) return nullptr;
+
+        if (val < node->data) {
+            node->left = deleteRecursive(node->left, val);
+        } else if (val > node->data) {
+            node->right = deleteRecursive(node->right, val);
+        } else {
+            if (!node->left && !node->right) {
+                delete node;
+                return nullptr;
+            }
+            if (!node->left) {
+                Node* temp = node->right;
+                delete node;
+                return temp;
+            }
+            if (!node->right) {
+                Node* temp = node->left;
+                delete node;
+                return temp;
+            }
+            Node* temp = findMin(node->right);
+            node->data = temp->data;
+            node->right = deleteRecursive(node->right, temp->data);
+        }
+        return node;
+    }
+
+public:
+    BST() : root(nullptr) {}
+
+    void insert(int val) {
+        root = insertRecursive(root, val);
+    }
+
+    void inorder() {
+        inorderRecursive(root);
+        cout << endl;
+    }
+
+    void preorder() {
+        preorderRecursive(root);
+        cout << endl;
+    }
+
+    void postorder() {
+        postorderRecursive(root);
+        cout << endl;
+    }
+
+    bool search(int val) {
+        return searchRecursive(root, val) != nullptr;
+    }
+
+    void remove(int val) {
+        root = deleteRecursive(root, val);
+    }
+};
+
+int main() {
+    BST bst;
+    int choice, val;
+
+    do {
+        cout << "\n=== Binary Search Tree ===\n";
+        cout << "1. Insert\n2. Inorder (LNR)\n3. Preorder (NLR)\n";
+        cout << "4. Postorder (LRN)\n5. Search\n6. Delete\n7. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter value: ";
+                cin >> val;
+                bst.insert(val);
+                break;
+            case 2:
+                cout << "Inorder: ";
+                bst.inorder();
+                break;
+            case 3:
+                cout << "Preorder: ";
+                bst.preorder();
+                break;
+            case 4:
+                cout << "Postorder: ";
+                bst.postorder();
+                break;
+            case 5:
+                cout << "Enter value to search: ";
+                cin >> val;
+                cout << (bst.search(val) ? "Found!" : "Not found!") << endl;
+                break;
+            case 6:
+                cout << "Enter value to delete: ";
+                cin >> val;
+                bst.remove(val);
+                break;
+            case 7: cout << "Exiting...\n"; break;
+            default: cout << "Invalid choice!\n";
+        }
+    } while (choice != 7);
+
+    return 0;
+}
